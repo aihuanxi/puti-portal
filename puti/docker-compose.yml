@@ -1,0 +1,31 @@
+services:
+  portal:
+    build:
+      # Paths in a compose file resolve relative to this file, so `..` is the repo root.
+      context: ..
+      dockerfile: puti/Dockerfile
+    image: puti-portal:local
+    # Host has exhausted Docker bridge pools; reuse the default bridge network.
+    network_mode: bridge
+    ports:
+      - "127.0.0.1:18979:8080"
+    volumes:
+      - /home/mk/gh-hook:/data/gh-hook:ro
+    read_only: true
+    tmpfs:
+      - /tmp
+    restart: unless-stopped
+    environment:
+      KM_PORTAL_HOST: 0.0.0.0
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:8080/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
